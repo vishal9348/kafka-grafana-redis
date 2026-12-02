@@ -53,10 +53,29 @@ services:
     networks:
       - app-network
 
+  # Redis Cache
+  redis:
+    image: redis:7.4-alpine
+    container_name: redis-cache
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks:
+      - app-network
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 # --- Volumes for Persistence ---
 volumes:
   mysql_data:
   kafka_data:
+  redis_data:
 
 # --- Shared Network ---
 networks:
